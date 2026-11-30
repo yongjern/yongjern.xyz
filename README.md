@@ -76,11 +76,9 @@ Open `components/Contact.tsx` and update the `socials` array:
 - GitHub profile
 - Email address
 
-### 3 · XPStore link
-Open `components/Projects.tsx` and replace the placeholder `href` for XPStore:
-```ts
-href: "https://xpstore.example.com",  // ← your real URL
-```
+### 3 · Projects
+Edit the localized entries in `components/Projects.tsx`. The first two projects appear
+on the homepages; the full list is available at `/projects` and `/en/projects`.
 
 ### 4 · OG / Social image
 Drop a `1200×630` PNG named `og-image.png` into `/public/` and update
