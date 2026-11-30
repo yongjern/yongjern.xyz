@@ -2,10 +2,25 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import { Gauge, Server, ExternalLink, Zap, Rss, Wifi } from "lucide-react";
+import { Box, Gauge, Server, ExternalLink, Zap, Rss, Wifi } from "lucide-react";
+import Link from "next/link";
+
+const spatialProject = {
+  icon: Box,
+  title: "3D Models in Website",
+  tags: ["3D", "WebGL"],
+  tagColor: "teal",
+  href: "https://3d.yongjern.xyz/",
+  glowClass: "hover:shadow-glass-teal",
+};
 
 // ─── Project data ────────────────────────────────────────────────────────────
 const projectsZh = [
+  {
+    ...spatialProject,
+    eyebrow: "互動式 3D 空間展示",
+    description: "以透視模型、俯視平面圖和第一人稱視角探索 The Jin Little Paws Co. 的空間。",
+  },
   {
     icon: Wifi,
     eyebrow: "校園網路工具",
@@ -58,6 +73,11 @@ const projectsZh = [
 ];
 
 const projectsEn = [
+  {
+    ...spatialProject,
+    eyebrow: "Interactive 3D presentation",
+    description: "Explore The Jin Little Paws Co. in dollhouse, top-plan, and first-person views.",
+  },
   {
     icon: Wifi,
     eyebrow: "Campus connectivity tool",
@@ -131,10 +151,14 @@ const cardVariants = {
 };
 
 // ─── Component ───────────────────────────────────────────────────────────────
-export default function Projects({ locale = "zh" }: { locale?: "zh" | "en" }) {
+export default function Projects({ locale = "zh", archive = false }: { locale?: "zh" | "en"; archive?: boolean }) {
   const ref    = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
-  const projects = locale === "en" ? projectsEn : projectsZh;
+  const allProjects = locale === "en" ? projectsEn : projectsZh;
+  const projects = archive ? allProjects : allProjects.slice(0, 2);
+  const archivePath = locale === "en" ? "/en/projects" : "/projects";
+  const Heading = archive ? "h1" : "h2";
+  const ProjectHeading = archive ? "h2" : "h3";
   const copy = locale === "en"
     ? {
         eyebrow: "Selected tech projects",
@@ -142,6 +166,9 @@ export default function Projects({ locale = "zh" }: { locale?: "zh" | "en" }) {
         summary: "Technologies I have used in real projects:",
         role: "My role:",
         visit: "Visit project",
+        archive: "Project archive",
+        viewAll: "View all projects",
+        home: "Back to homepage",
       }
     : {
         eyebrow: "開發及參與專案",
@@ -149,32 +176,50 @@ export default function Projects({ locale = "zh" }: { locale?: "zh" | "en" }) {
         summary: "我曾在實際專案中使用這些技術：",
         role: "我的工作：",
         visit: "查看專案",
+        archive: "專案總覽",
+        viewAll: "查看所有專案",
+        home: "返回首頁",
       };
 
   return (
     <section id="projects" className="py-24 md:py-36 px-6" ref={ref}>
       <div className="max-w-5xl mx-auto">
 
+        {archive && (
+          <div className="mb-6 flex items-center justify-between gap-4 text-sm text-white/75">
+            <Link href={locale === "en" ? "/en" : "/"} className="inline-flex min-h-11 items-center hover:text-white hover:underline">
+              {copy.home}
+            </Link>
+            <Link
+              href={locale === "en" ? "/projects" : "/en/projects"}
+              lang={locale === "en" ? "zh-TW" : "en"}
+              hrefLang={locale === "en" ? "zh-TW" : "en"}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-white hover:underline"
+            >
+              {locale === "en" ? "中文" : "EN"}
+            </Link>
+          </div>
+        )}
         {/* Section header */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
+          initial={archive ? false : { opacity: 0, y: 24 }}
+          animate={archive || inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="mb-14"
         >
           <p className="text-xs tracking-[0.2em] uppercase text-white/55 mb-3">
             {copy.eyebrow}
           </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-white/90 tracking-tight">
-            {copy.heading}
-          </h2>
+          <Heading className="text-3xl md:text-4xl font-bold text-white/90 tracking-tight">
+            {archive ? copy.archive : copy.heading}
+          </Heading>
         </motion.div>
 
         {/* Card grid */}
         <motion.div
           variants={containerVariants}
-          initial="hidden"
-          animate={inView ? "visible" : "hidden"}
+          initial={archive ? false : "hidden"}
+          animate={archive || inView ? "visible" : "hidden"}
           className="grid grid-cols-1 md:grid-cols-2 gap-5"
         >
           {projects.map((p) => {
@@ -207,16 +252,18 @@ export default function Projects({ locale = "zh" }: { locale?: "zh" | "en" }) {
                   <p className="text-xs tracking-widest uppercase text-white/55 mb-1.5">
                     {p.eyebrow}
                   </p>
-                  <h3 className="text-xl font-semibold text-white/88 mb-3 tracking-tight">
+                  <ProjectHeading className="text-xl font-semibold text-white/88 mb-3 tracking-tight">
                     {p.title}
-                  </h3>
+                  </ProjectHeading>
                   <p className="text-sm text-white/70 leading-relaxed">
                     {p.description}
                   </p>
-                  <p className="mt-3 text-sm text-white/65 leading-relaxed">
-                    <span className="font-medium text-white/85">{copy.role}</span>{" "}
-                    {p.role}
-                  </p>
+                  {"role" in p && (
+                    <p className="mt-3 text-sm text-white/65 leading-relaxed">
+                      <span className="font-medium text-white/85">{copy.role}</span>{" "}
+                      {p.role}
+                    </p>
+                  )}
                 </div>
 
                 {/* Tags */}
@@ -239,10 +286,16 @@ export default function Projects({ locale = "zh" }: { locale?: "zh" | "en" }) {
           })}
         </motion.div>
 
+        {!archive && (
+          <Link href={archivePath} className="glass-btn-secondary mt-6 inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-medium text-white/85 hover:text-white">
+            {copy.viewAll}
+          </Link>
+        )}
+
         {/* Tech stack inline summary */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
+          initial={archive ? false : { opacity: 0, y: 20 }}
+          animate={archive || inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.4, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="mt-6 glass-card rounded-2xl px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-4"
         >
